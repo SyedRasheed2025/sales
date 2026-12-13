@@ -1,0 +1,29 @@
+name: Radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: radar
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh when due
+        run: |
+          python3 refresh.py || { echo "::warning::Scan failed, publishing previous records"; python3 refresh.py --build; }
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public
+          if ! git diff --cached --quiet; then git commit -m "Refresh radar"; git push; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
