@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>JABCO ? Project radar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#142e39;font:15px/1.55 system-ui}main,header>div{max-width:1130px;margin:auto;padding:24px}header{background:radial-gradient(circle at 88% 90%,#145861,transparent 40%),#092938;color:white}header b{letter-spacing:2px;color:#75efd1}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-2px;margin:24px 0 0}header p{margin:0 0 18px;color:#bcd3dc}nav,section,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,button,select,a{font:inherit;color:inherit;padding:10px 14px;border:1px solid #dae3e5;border-radius:10px;background:white;cursor:pointer;text-decoration:none}input{flex:1;min-width:160px;width:100%}button.on,a:first-child{background:#096659;color:white;border-color:transparent}article{background:white;border:1px solid #dce6e8;border-radius:18px;padding:22px;display:flex;flex-direction:column;overflow-wrap:anywhere}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));gap:16px}small,#count{color:#526976}h2{line-height:1.25;margin:14px 0 5px;font-size:22px}article p{margin:10px 0}aside{padding:12px;background:#eef8f5;border-radius:10px;margin:4px 0 12px}strong{color:#066858}section span{background:#e9efff;color:#304c97;font-weight:650;padding:4px 10px;border-radius:7px;font-size:13px}section button{margin-left:auto;padding:5px 10px}footer{margin-top:auto;padding-top:14px;font-size:14px}nav{margin-bottom:12px}header small{color:#bcdbd7}a:hover,button:hover{box-shadow:0 0 0 2px #59c7ae} @media(max-width:560px){main,header>div,article{padding:16px}nav button{padding:9px;font-size:14px}}
+</style>
+<header><div><b>? JABCO</b>? /? SAUDI ARABIA<h1>Project radar</h1><p>Electrical opportunities � ETAP & PSCAD first</p><small id=stamp></small></div></header>
+<main><nav id=tabs></nav><nav><input id=q placeholder="Search project, city or contractor" aria-label="Search"><select id=service aria-label="Service"><option>All services</option><option>Studies</option><option>MEP</option><option>PLC</option><option>Lighting</option><option>Maintenance</option></select><select id=order aria-label="Sort"><option>Best fit</option><option>Newest</option></select></nav><p id=count></p><div id=grid></div><p><small>Stages reflect the linked reports. Confirm deadlines and subcontract availability directly. Suggested services are sales ideas. Saved leads stay in this browser.</small></p></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+let tab='All',saved=[]
+try{saved=JSON.parse(localStorage.radar||'[]')}catch{}
+$('stamp').textContent=data.scan||'Initial review � 13 Dec 2026 � Scheduled scans pending'
+function show(){
+$('tabs').replaceChildren()
+for(let t of ['All','Bidding','Awarded','To verify','Saved']){
+let b=document.createElement('button');b.textContent=t;b.className=t===tab?'on':'';b.onclick=()=>{tab=t;show()};$('tabs').append(b)}
+let rows=data.rows.filter(r=>(tab==='All'||tab===r[1]||tab==='Saved'&&saved.includes(r[7]))&&(!$('service').selectedIndex||r[3].includes($('service').value))&&r.join(' ').toLowerCase().includes($('q').value.toLowerCase().trim())).sort((a,b)=>(!$('order').selectedIndex&&(b[9]-a[9]))||b[0].localeCompare(a[0]))
+$('count').textContent=rows.length+' results  �  '+rows.filter(r=>r[3].includes('Studies')).length+' potential study leads'
+$('grid').replaceChildren()
+for(let row of rows){
+let [date,status,title,tags,scope,pitch,who,url,contact,score,proof]=row.map(esc),el=document.createElement('article'),active=saved.includes(row[7])
+el.innerHTML='<section><span>'+status+'</span><small>'+date+'</small><button class="'+(active?'on':'')+'">'+(active?'? Saved':'? Save')+'</button></section><h2>'+title+'</h2><strong>'+tags+'</strong><p>'+scope+'</p><aside><strong>JABCO approach</strong><br>'+pitch+'</aside><small>WHO TO ASK FOR</small>'+who+'<footer><a target="_blank" rel="noopener noreferrer" href="'+url+'">Source ?</a>'+(contact?'<a href="'+(contact.includes('@')?'mailto:'+contact+'?subject='+encodeURIComponent('JABCO | '+row[2]):'tel:'+contact)+'">'+contact+'</a>':'')+(proof?'<a href="'+proof+'">Contact source ?</a>':'')+'</footer>'
+el.querySelector('button').onclick=()=>{saved=active?saved.filter(x=>x!==row[7]):saved.concat(row[7]);try{localStorage.radar=JSON.stringify(saved)}catch{}show()};$('grid').append(el)}
+if(!rows.length)$('grid').textContent='No matches. Try All or clear the search.'
+}
+for(let id of ['q','service','order'])$(id).oninput=show
+show()
+</script></html>
