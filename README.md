@@ -1,0 +1,7 @@
+# JABCO Project radar
+
+Open public/index.html directly. For GitHub Pages, push the extracted contents (including .github) to main, set Settings > Pages > Source to GitHub Actions and run Radar manually. Allow Actions writes to main. Pages should be treated as public. Keep private client data and the company PDF out of the repository.
+
+The daily UTC check runs the scan when three calendar days have passed since a successful scan. Partial coverage below three responding feeds retries next day. Check Actions for failures and ensure scheduled runs stay enabled. Feed availability, indexing and timing vary. Coverage is selective. New headlines are suggestions only. The script does not research individual contacts, read paywalled notices, or reconcile awards against older tenders.
+
+Review public/data.json rows manually using the source. Fields in order are date, stage (Bidding, Awarded or To verify), title, services, scope, approach, contact role, HTTPS source, phone or email, relevance score, optional HTTPS contact evidence. Replace superseded records and remove expired tenders. Run python refresh.py --build to regenerate the standalone page before committing. Use --force for an immediate local scan. Unreviewed items expire after 90 days. Saved URLs live only on the current device.
